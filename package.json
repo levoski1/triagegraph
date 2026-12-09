@@ -1,0 +1,16 @@
+{
+  "name": "triagegraph",
+  "version": "0.1.0",
+  "description": "Context-aware Rovo agent that triages Jira issues using Atlassian Teamwork Graph (Codegeist 2026).",
+  "main": "src/index.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "lint": "forge lint",
+    "deploy": "forge deploy",
+    "tunnel": "forge tunnel"
+  },
+  "dependencies": {
+    "@forge/api": "^5.0.0"
+  }
+}

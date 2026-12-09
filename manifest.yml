@@ -1,0 +1,102 @@
+modules:
+  rovo:agent:
+    - key: triagegraph-agent
+      name: TriageGraph
+      description: Triages Jira issues using Teamwork Graph context — owners, duplicates, past decisions and related changes.
+      prompt: resource:prompts;triage-agent.txt
+      conversationStarters:
+        - Triage this issue
+        - Who should own this issue?
+        - Has this been reported or decided before?
+      actions:
+        - find-related-issues
+        - suggest-owner
+        - find-decisions
+        - post-triage-summary
+
+  action:
+    - key: find-related-issues
+      name: Find related issues
+      function: findRelatedIssues
+      actionVerb: GET
+      description: Finds possible duplicates and related Jira issues for a given issue key.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, e.g. PROJ-123.
+    - key: suggest-owner
+      name: Suggest owner
+      function: suggestOwner
+      actionVerb: GET
+      description: Suggests the most suitable owner for an issue based on related work and people.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, e.g. PROJ-123.
+    - key: find-decisions
+      name: Find prior decisions
+      function: findDecisions
+      actionVerb: GET
+      description: Searches Confluence for pages and decisions relevant to an issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, e.g. PROJ-123.
+    - key: post-triage-summary
+      name: Post triage summary
+      function: postTriageSummary
+      actionVerb: CREATE
+      description: Posts a triage summary as a comment on the Jira issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, e.g. PROJ-123.
+        summary:
+          title: Summary
+          type: string
+          required: true
+          description: The triage summary text to post.
+
+  trigger:
+    - key: issue-created-trigger
+      function: onIssueCreated
+      events:
+        - avi:jira:created:issue
+
+  function:
+    - key: findRelatedIssues
+      handler: index.findRelatedIssues
+    - key: suggestOwner
+      handler: index.suggestOwner
+    - key: findDecisions
+      handler: index.findDecisions
+    - key: postTriageSummary
+      handler: index.postTriageSummary
+    - key: onIssueCreated
+      handler: index.onIssueCreated
+
+resources:
+  - key: prompts
+    path: prompts
+
+app:
+  runtime:
+    name: nodejs22.x
+  # Replaced automatically when you run `forge register`
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - search:confluence
